@@ -85,6 +85,21 @@ try {
   check('导入消息带资料角标', impN >= 3, impN + ' 条');
   check('导入元信息', /资料覆盖/.test(await ev("document.getElementById('rmeta').textContent")), await ev("document.getElementById('rmeta').textContent"));
 
+  /* 4.5) SQLite 存档：答 1 题后刷新，欢迎页可继续上次问诊 */
+  await goto();
+  await wait("!!document.getElementById('coName')");
+  await ev(`document.getElementById('coName').value = '存档测试公司'`);
+  await ev(`document.querySelector('[data-act="start"]').click()`);
+  await answer('做批发贸易的，20 个人');
+  await sleep(1400);   // 等自动存档（500ms 防抖 + 请求）
+  await goto();
+  await wait("!!document.querySelector('[data-act=\"resume\"]')", 20000);
+  check('刷新后出现“继续上次问诊”', /存档测试公司/.test(await ev("document.querySelector('[data-act=\"resume\"]').parentElement.textContent")));
+  await ev(`document.querySelector('[data-act="resume"]').click()`);
+  await sleep(800);
+  check('恢复会话：消息与回答都在', (await ev("document.querySelectorAll('#msgs .msg').length")) >= 2 && /做批发贸易的/.test(await ev("document.getElementById('msgs').textContent")));
+  check('恢复后可继续作答', await ev(ansReady));
+
   /* 5) 移动端 390 / 320 */
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await goto();

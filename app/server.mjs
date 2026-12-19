@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 import { extractAll, buildCorpus } from './extract.mjs';
+import { initDb } from './db.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,10 @@ const DATA_DIR = process.env.KZ_DATA || path.join(ROOT, 'data');
 const REPORTS = path.join(DATA_DIR, 'reports');
 fs.mkdirSync(REPORTS, { recursive: true });
 const PUBLIC = path.join(ROOT, 'public');
+// SQLite 存档（Node 22.5+ 内置驱动；旧版 Node 自动退回“仅文件”模式）
+const DB = await initDb(DATA_DIR);
+// 前后端分离部署时设置 ALLOW_ORIGIN（如 http://localhost:5173），允许前端跨域调用 API；默认仅同源
+const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '';
 
 /* ---------- 浏览器（用于生成 PDF） ---------- */
 const BROWSERS = [
@@ -299,8 +304,11 @@ async function makeReport(session, opts = {}) {
   const pdfOK = await runPDF(path.join(dir, files.html), path.join(dir, files.pdf));
   if (!pdfOK) delete files.pdf;
   const url = name => '/files/' + id + '/' + encodeURIComponent(name);
+  const fileUrls = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, url(v)]));
+  DB.saveReport({ id, name: model.name, createdAt: session.endedAt || Date.now(), secs: model.secs, asked: model.asked,
+    guardN: model.guard.n, guardHits: model.guard.hits.length, llmModel: llm.used ? llm.model : '', files: fileUrls });
   return { id, name: model.name, html: model.html, guard: model.guard, asked: model.asked, secs: model.secs, llm,
-    files: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, url(v)])), dir };
+    files: fileUrls, dir };
 }
 
 /* ---------- HTTP ---------- */
@@ -330,17 +338,40 @@ async function serveFile(res, file, download) {
     send(res, 200, await fsp.readFile(file), TYPES[ext] || 'application/octet-stream', extra);
   } catch { send(res, 404, { error: '找不到文件' }); }
 }
-const STATIC = { '/': 'public/index.html', '/index.html': 'public/index.html', '/report.css': 'public/report.css', '/engine.js': 'engine.js', '/samples.js': 'samples.js', '/favicon.svg': 'public/favicon.svg' };
+const STATIC = { '/': 'public/index.html', '/index.html': 'public/index.html', '/report.css': 'public/report.css', '/theme-init.js': 'public/theme-init.js', '/engine.js': 'engine.js', '/samples.js': 'samples.js', '/favicon.svg': 'public/favicon.svg' };
 
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
+  // 分离部署：仅当配置了 ALLOW_ORIGIN 且请求来源匹配时，才放开跨域
+  if (ALLOW_ORIGIN && req.headers.origin === ALLOW_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', ALLOW_ORIGIN);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  }
   try {
     if (req.method === 'GET' && STATIC[u.pathname]) return serveFile(res, path.join(ROOT, STATIC[u.pathname]), false);
     // v2 前端构建产物（Vite → public/assets/）；文件名白名单字符，防目录穿越
     const am = u.pathname.match(/^\/assets\/([A-Za-z0-9._-]+)$/);
     if (req.method === 'GET' && am) return serveFile(res, path.join(PUBLIC, 'assets', am[1]), false);
     if (req.method === 'GET' && u.pathname === '/api/status') {
-      return send(res, 200, { version: K.VERSION, llm: { enabled: LLM.enabled, model: LLM.enabled ? LLM.model : '', fast: LLM.enabled ? FAST : '', polish: LLM.enabled ? (process.env.LLM_POLISH_MODEL || FAST) : '' }, pdf: !!BROWSER, samples: SAMPLES.map(s => s.name), import: { ocr: process.platform === 'win32', vision: LLM.enabled } });
+      return send(res, 200, { version: K.VERSION, llm: { enabled: LLM.enabled, model: LLM.enabled ? LLM.model : '', fast: LLM.enabled ? FAST : '', polish: LLM.enabled ? (process.env.LLM_POLISH_MODEL || FAST) : '' }, pdf: !!BROWSER, db: DB.enabled, samples: SAMPLES.map(s => s.name), import: { ocr: process.platform === 'win32', vision: LLM.enabled } });
+    }
+    /* 会话存档：刷新页面后可继续上次问诊（SQLite；旧版 Node 无库时返回 not found） */
+    if (req.method === 'POST' && u.pathname === '/api/session') {
+      const b = requireObject(await readBody(req, 4 << 20));
+      const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+      if (!id || !b.state || typeof b.state !== 'object') throw httpError(400, '会话存档数据不完整');
+      return send(res, 200, { ok: DB.saveSession(id, String(b.name || '').slice(0, 30), String(b.phase || '').slice(0, 12), b.state), db: DB.enabled });
+    }
+    const sm = u.pathname.match(/^\/api\/session\/([A-Za-z0-9_-]{1,24})$/);
+    if (req.method === 'GET' && sm) {
+      const r = DB.loadSession(sm[1]);
+      return r ? send(res, 200, r) : send(res, 404, { error: '没有这个会话存档' });
+    }
+    if (req.method === 'GET' && u.pathname === '/api/reports') {
+      return send(res, 200, { db: DB.enabled, reports: DB.listReports(+u.searchParams.get('limit') || 50) });
     }
     if (req.method === 'POST' && u.pathname === '/api/import') {
       const b = requireObject(await readBody(req, 120 << 20));
@@ -386,6 +417,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (lan.length) console.log('同一局域网的手机可以打开：' + lan.join('  '));
     console.log('大模型：' + (LLM.enabled ? '逐题理解和润色用 ' + (process.env.LLM_POLISH_MODEL || FAST) + '，备用 ' + LLM.model : '未配置，使用规则引擎'));
     console.log('PDF：' + (BROWSER ? '可用（' + path.basename(BROWSER) + '）' : '未找到 Chrome/Edge，只能下载 Word 和 HTML'));
+    console.log('存档：' + (DB.enabled ? 'SQLite（' + DB.file + '），刷新页面可继续上次问诊' : '当前 Node 不支持内置 SQLite，报告仍保存为文件（建议 Node 22.5+）'));
     console.log('关闭这个窗口即退出。');
     if (process.env.KZ_OPEN === '1') {
       const url = 'http://127.0.0.1:' + PORT + '/';

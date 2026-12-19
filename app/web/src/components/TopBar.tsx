@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useClinic } from '@/store/clinic';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/primitives';
-import { HelpCircle, RotateCcw } from 'lucide-react';
+import { HelpCircle, RotateCcw, Moon, Sun } from 'lucide-react';
 
 function Logo() {
   return (
@@ -18,6 +19,19 @@ function Logo() {
 
 export default function TopBar() {
   const { s, a } = useClinic();
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
+  useEffect(() => {
+    const sync = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    document.addEventListener('themechange', sync);
+    return () => document.removeEventListener('themechange', sync);
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('aikuaizhen-theme', next); } catch (e) { /* 无痕模式等 */ }
+    setTheme(next);
+    document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  };
   const chip = !s.server
     ? { text: '本机模式 · 规则引擎', variant: 'info' as const, title: '未连接本机服务，仍可用规则引擎完成问诊' }
     : s.llm
@@ -58,6 +72,11 @@ export default function TopBar() {
               <RotateCcw className="size-3.5" />新的问诊
             </Button>
           )}
+          <Button variant="ghost" size="sm" data-act="theme" data-theme-toggle onClick={toggleTheme}
+            aria-label={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
+            title={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}>
+            {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}{theme === 'dark' ? '浅色' : '深色'}
+          </Button>
           <Button variant="ghost" size="sm" data-act="help" onClick={() => a.setHelp(true)}>
             <HelpCircle className="size-4" />说明
           </Button>

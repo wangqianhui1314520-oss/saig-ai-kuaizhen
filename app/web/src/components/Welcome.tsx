@@ -7,7 +7,8 @@ import { Paperclip, Sparkles, FileUp } from 'lucide-react';
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement | null;
 
 export default function Welcome() {
-  const { a } = useClinic();
+  const { s, a } = useClinic();
+  const turns = s.resume?.state?.session?.turns?.length || 0;
   return (
     <div className="mb-5 rounded-2xl bg-gradient-to-br from-primary to-navy2 p-5 text-white shadow-lg">
       <div className="flex items-center gap-2 text-[12px] font-bold tracking-wide text-amber-soft">
@@ -26,6 +27,16 @@ export default function Welcome() {
           开始问诊
         </Button>
       </div>
+      {s.resume && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
+          <Button variant="secondary" size="sm" data-act="resume" onClick={a.resumeSession} className="shrink-0">
+            继续上次问诊
+          </Button>
+          <small className="text-[12px] text-white/80">
+            {s.resume.name || '未命名企业'} · 已回答 {turns} 题{s.resume.phase === 'done' ? ' · 报告已生成' : ''}（本机 SQLite 存档，刷新不丢）
+          </small>
+        </div>
+      )}
       <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/15 pt-3.5">
         <Button variant="secondary" data-act="importPick" onClick={() => a.pickFiles(true)} className="shrink-0">
           <Paperclip className="size-4" />一键导入企业资料

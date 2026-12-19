@@ -14,8 +14,9 @@ function loadScript(src: string): Promise<void> {
 }
 
 (async () => {
-  await loadScript('/engine.js');
-  await loadScript('/samples.js');
+  const base = ((import.meta as any).env?.VITE_API_BASE || '').replace(/\/+$/, '');
+  await loadScript(base + '/engine.js');
+  await loadScript(base + '/samples.js');
   const { default: App } = await import('./App');
   createRoot(document.getElementById('root')!).render(<App />);
 })().catch(err => {

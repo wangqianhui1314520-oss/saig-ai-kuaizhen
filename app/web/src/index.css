@@ -206,3 +206,56 @@ body {
   .canvas-scroll, .aui-thread-viewport, main, #root { overflow: visible !important; height: auto !important; }
   #toast, .drag-overlay { display: none !important; }
 }
+
+/* ===== 浅色 / 深色双主题：仅 html[data-theme="dark"] 时覆盖配色，不改布局与业务 ===== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f141b;
+  --foreground: #e6ecf4;
+  --card: #161d27;
+  --card-foreground: #e6ecf4;
+  --popover: #161d27;
+  --popover-foreground: #e6ecf4;
+  --primary: #2f5f9e;
+  --primary-foreground: #f4f8ff;
+  --secondary: #1e2937;
+  --secondary-foreground: #dbe4ef;
+  --muted: #1e2937;
+  --muted-foreground: #9fb0c4;
+  --accent: #3a2c17;
+  --accent-foreground: #f3c98a;
+  --destructive: #e0674f;
+  --destructive-foreground: #1a0d0b;
+  --border: #2a3646;
+  --input: #33414f;
+  --ring: #f0b35b;
+  --navy: #a8c6ee;
+  --navy2: #8fb8e8;
+  --amber: #f0a94a;
+  --teal: #69c7b4;
+  --blue: #7aa7e6;
+  --blue-soft: #1b2b44;
+  --red: #f08a7a;
+}
+html[data-theme="dark"] body { background: var(--background); color: var(--foreground); }
+html[data-theme="dark"] .msg .av { background: #2f5f9e; color: #f4f8ff; }
+html[data-theme="dark"] .msg .bub { background: var(--card); }
+html[data-theme="dark"] .msg.me .av { background: #2a3646; color: #c7d3e3; }
+html[data-theme="dark"] .msg.me .bub { background: var(--primary); border-color: var(--primary); color: #f4f8ff; }
+html[data-theme="dark"] .msg.me.imp .bub { background: var(--blue-soft); border-color: #2c4567; color: var(--foreground); }
+html[data-theme="dark"] .msg.me.imp .av { background: var(--blue-soft); color: var(--navy); border-color: #2c4567; }
+html[data-theme="dark"] .noted span.ai { border-color: #2c4567; }
+html[data-theme="dark"] .segbar i { background: #2a3646; }
+html[data-theme="dark"] .segbar i.d { background: var(--teal); }
+html[data-theme="dark"] .segbar i.i { background: var(--blue); }
+html[data-theme="dark"] .segbar i.s { background: #46566a; }
+html[data-theme="dark"] .segbar i.u { background: repeating-linear-gradient(45deg, #3a4a5e, #3a4a5e 3px, #2a3646 3px, #2a3646 6px); }
+html[data-theme="dark"] .skel { background: linear-gradient(90deg, #1e2937, #273548, #1e2937); }
+html[data-theme="dark"] .keycap { background: rgba(255, 255, 255, 0.08); }
+html[data-theme="dark"] .hover\:bg-navy2:hover { background-color: #3d74ba; }
+html[data-theme="dark"] [class~="bg-[#fbfaf7]"] { background-color: #10161f; }
+html[data-theme="dark"] [class~="bg-[#f3f2ee]"] { background-color: #0e141c; }
+html[data-theme="dark"] [class~="hover:bg-[#e9e7e0]"]:hover { background-color: #273548; }
+@media print {
+  html[data-theme="dark"] body { background: #fff; color: #000; }
+}

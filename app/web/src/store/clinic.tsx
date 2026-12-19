@@ -2,7 +2,7 @@
  * 引擎仍用同一份 engine.js，规则、价格、红线零改动。状态放在可变 ref 里，bump() 触发渲染。 */
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react';
 import { K, SAMPLES, IMPORT_SAMPLES } from '@/lib/engine';
-import { fetchJSON, readB64 } from '@/lib/api';
+import { fetchJSON, readB64, apiUrl, API_BASE } from '@/lib/api';
 
 export type Msg = {
   role: 'agent' | 'me' | 'sys'; text: string;
@@ -17,6 +17,7 @@ export interface ClinicState {
   server: boolean; llm: boolean; model: string; polish: string; backup: string; fast: string; pdf: boolean;
   just: number; justSeq: number; draft: any; blobUrls: string[];
   toast: string; importOpen: boolean; helpOpen: boolean; mobileTab: 'chat' | 'report'; dragOver: boolean;
+  resume: any;
   imp: { files: File[]; busy: boolean; t0: number; token: number; auto: boolean };
   impProg: { on: boolean; steps: string[]; i: number; sec: number; error: string; docs: any[] };
   gen: { on: boolean; steps: string[]; i: number; note: string };
@@ -33,6 +34,7 @@ function initialState(): ClinicState {
     server: false, llm: false, model: '', polish: '', backup: '', fast: '', pdf: false,
     just: -1, justSeq: 0, draft: null, blobUrls: [],
     toast: '', importOpen: false, helpOpen: false, mobileTab: 'chat', dragOver: false,
+    resume: null,
     imp: { files: [], busy: false, t0: 0, token: 0, auto: false },
     impProg: { on: false, steps: [], i: 0, sec: 0, error: '', docs: [] },
     gen: { on: false, steps: GEN_STEPS, i: 0, note: '' }
@@ -76,6 +78,7 @@ export interface Actions {
   setMobileTab: (t: 'chat' | 'report') => void;
   setImpText: (t: string) => void;
   setImpUrl: (t: string) => void;
+  resumeSession: () => void;
   bump: () => void;
 }
 
@@ -96,6 +99,51 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => { s.toast = ''; bump(); }, 2800);
   };
+
+  /* ---------- 会话存档（本机 SQLite）：每个回答后自动保存，刷新后可继续 ---------- */
+  const saveTimer = useRef<any>(null);
+  function saveSoon() {
+    if (!s.server || !s.session || s.replay) return;   // 评委回放不存档
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      if (!s.session) return;
+      const report = s.report ? { ...s.report, localDoc: undefined, localHtml: undefined } : null;
+      try { localStorage.setItem('kz.sid', s.session.id); } catch {}
+      fetchJSON('/api/session', { id: s.session.id, name: s.session.name, phase: s.phase,
+        state: { session: s.session, msgs: s.msgs, mode: s.mode, report } }, 15000).catch(() => {});
+    }, 500);
+  }
+  function ensureBlobs(r: any) {
+    if (r && !r.files && !r.localDoc) {
+      const wordHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>' + r.html + '</body></html>';
+      const u1 = URL.createObjectURL(new Blob(['\ufeff', wordHtml], { type: 'application/msword' }));
+      const u2 = URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="' + (API_BASE || location.origin) + '/report.css"><article class="paper">' + r.html + '</article>'], { type: 'text/html' }));
+      s.blobUrls.push(u1, u2);
+      r.localDoc = u1; r.localHtml = u2;
+    }
+  }
+  function resumeSession() {
+    const snap = s.resume && s.resume.state;
+    if (!snap || !snap.session) return;
+    s.resume = null;
+    s.session = snap.session; s.msgs = snap.msgs || []; s.mode = snap.mode || 'self';
+    s.report = snap.report || null; s.just = -1; s.replay = null;
+    try { localStorage.setItem('kz.sid', s.session.id); } catch {}
+    if (s.report) {
+      ensureBlobs(s.report);
+      s.phase = 'done';
+      doBump(); view(true);
+    } else {
+      s.phase = 'asking';
+      clearInterval(s.tick);
+      s.tick = setInterval(() => {
+        bump();
+        if (s.phase === 'asking' && elapsed(s) >= 18 * 60) finish('已经 18 分钟，先出报告，没问到的写“待补”');
+      }, 1000);
+      ask();
+    }
+    toast('已恢复上次问诊（本机 SQLite 存档）');
+  }
 
   /* ---------- 流程 ---------- */
   function ask() {
@@ -119,6 +167,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
       if (s.phase === 'asking' && elapsed(s) >= 18 * 60) finish('已经 18 分钟，先出报告，没问到的写“待补”');
     }, 1000);
     if (!opt.noAsk) ask(); else doBump();
+    saveSoon();
   }
 
   function pushSkips(list: any[]) {
@@ -139,6 +188,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     pushSkips(r.skippedNow);
     s.just = REPORT_SEC[qi] ?? 0; s.justSeq++; s.phase = 'thinking';
     doBump();
+    saveSoon();
     let moved = false;
     const go = () => { if (moved) return; moved = true; if (s.phase === 'thinking') ask(); };
     if (s.llm && !unknown && text.length >= 2) {
@@ -150,6 +200,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
         r.turn.aiModel = j.model;
         if (s.phase === 'thinking') pushSkips(K.autoSkip(s.session));
         doBump();
+        saveSoon();
       }).catch(() => {}).then(() => setTimeout(go, 150));
       setTimeout(go, 3000);
     } else setTimeout(go, 450);
@@ -180,13 +231,8 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => genOverlay(false), 350);
     s.report = r; s.phase = 'done';
     s.blobUrls.forEach(u => URL.revokeObjectURL(u)); s.blobUrls = [];
-    if (!r.files) {
-      const wordHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>' + r.html + '</body></html>';
-      const u1 = URL.createObjectURL(new Blob(['\ufeff', wordHtml], { type: 'application/msword' }));
-      const u2 = URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="' + location.origin + '/report.css"><article class="paper">' + r.html + '</article>'], { type: 'text/html' }));
-      s.blobUrls.push(u1, u2);
-      r.localDoc = u1; r.localHtml = u2;
-    }
+    if (r.files && API_BASE) Object.keys(r.files).forEach(k => { r.files[k] = apiUrl(r.files[k]); });
+    ensureBlobs(r);
     const impN = s.session ? importedOf(s.session) : 0;
     r.meta = '问诊用时 ' + K.mmss(r.secs) + ' · ' + (impN ? '资料覆盖 ' + impN + ' 题 · 追问 ' + (r.asked - impN) + ' 题' : '共问 ' + r.asked + ' 题') + ' · ' + (r.llm && r.llm.used ? '大模型润色：' + r.llm.model : '规则引擎生成' + (r.llm && r.llm.error ? '（' + r.llm.error + '）' : '')) + ' · 红线自检 ' + r.guard.n + ' 句，命中 ' + r.guard.hits.length + ' 处' + (note ? ' · ' + note : '');
     s.msgs.push({ role: 'agent', text: '报告已生成，问诊用时 ' + K.mmss(r.secs) + '。可以下载 PDF 或 Word。', btn: ['view', '查看报告'] });
@@ -194,6 +240,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     doBump();
     view(true);
     toast('报告已生成 · 用时 ' + K.mmss(r.secs));
+    saveSoon();
   }
 
   function finish(reason?: string) {
@@ -222,7 +269,10 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
 
   function reset() {
     clearInterval(s.tick);
+    clearTimeout(saveTimer.current);
+    try { localStorage.removeItem('kz.sid'); } catch {}
     s.session = null; s.msgs = []; s.phase = 'idle'; s.cur = -1; s.replay = null; s.report = null; s.draft = null; s.just = -1;
+    s.resume = null;
     s.blobUrls.forEach(u => URL.revokeObjectURL(u)); s.blobUrls = [];
     s.mobileTab = 'chat';
     doBump();
@@ -323,6 +373,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     for (let i = 0; i < K.QS.length; i++) if (!K.turnOf(sess, i) && !K.isSkipped(sess, i)) left++;
     s.msgs.push({ role: 'agent', text: n ? '资料里已经回答了 ' + n + ' 个问题' + (sess.skipped.length ? '，另有 ' + sess.skipped.length + ' 个可以跳过' : '') + (left ? '。还差 ' + left + ' 个，我快速问一下。' : '。信息已经够了，直接生成报告。') : '资料里没有找到能直接用的信息，我们按问题来，一共不超过 10 个。' });
     doBump();
+    saveSoon();
     if (left) ask(); else finish('资料已经覆盖全部问题');
   }
   function doImport() {
@@ -350,7 +401,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     if (!s.server) { toast('样例资料需要用启动器打开（本机服务）'); return; }
     openImport(); s.imp.files = []; bump();
     Promise.all(sp.files.map(fn =>
-      fetch('/import-samples/' + encodeURIComponent(fn)).then(r => { if (!r.ok) throw new Error(fn); return r.blob(); }).then(b => new File([b], fn, { type: b.type }))
+      fetch(apiUrl('/import-samples/' + encodeURIComponent(fn))).then(r => { if (!r.ok) throw new Error(fn); return r.blob(); }).then(b => new File([b], fn, { type: b.type }))
     )).then(files => { s.imp.files = files; bump(); doImport(); }).catch(e => toast('样例资料读取失败：' + e.message));
   }
 
@@ -385,6 +436,14 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
       s.model = (j.llm && j.llm.polish) || ''; s.polish = s.model;
       s.backup = (j.llm && j.llm.model) || ''; s.fast = (j.llm && j.llm.fast) || '';
       s.pdf = !!j.pdf; bump();
+      // 有存档就在欢迎页提供“继续上次问诊”（评委回放链接除外）
+      let sid = '';
+      try { sid = localStorage.getItem('kz.sid') || ''; } catch {}
+      if (j.db && sid && !/#(sample|demo)/.test(location.hash)) {
+        fetchJSON('/api/session/' + encodeURIComponent(sid), null, 8000).then(r => {
+          if (r && r.state && r.state.session && s.phase === 'idle') { s.resume = r; bump(); }
+        }).catch(() => {});
+      }
     }).catch(() => { s.server = false; bump(); });
     const hm = /#(sample|demo)(\d)?/.exec(location.hash);
     if (hm) setTimeout(() => startSample(+(hm[2] || 0)), 600);
@@ -445,7 +504,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener('drop', onDrop);
       document.removeEventListener('paste', onPaste);
       document.removeEventListener('keydown', onKey);
-      clearInterval(s.tick); clearInterval(impTimer.current); clearInterval(genTimer.current);
+      clearInterval(s.tick); clearInterval(impTimer.current); clearInterval(genTimer.current); clearTimeout(saveTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -464,6 +523,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     setMobileTab: (t) => { s.mobileTab = t; bump(); },
     setImpText: (t) => { impText.current = t; },
     setImpUrl: (t) => { impUrl.current = t; },
+    resumeSession,
     bump
   };
 
