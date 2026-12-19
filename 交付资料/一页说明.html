@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 快诊 · 一页说明</title>
+<style>
+@page{size:A4;margin:8mm 10mm}
+*{box-sizing:border-box}
+body{margin:0;font:9.4pt/1.42 'Microsoft YaHei','PingFang SC',sans-serif;color:#1a2333;background:#fff}
+.page{width:190mm;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #1f3a5f;padding-bottom:5pt;margin-bottom:6pt}
+h1{font:900 17pt/1.2 'Noto Serif SC','Songti SC','SimSun',serif;margin:0;color:#1f3a5f}
+header p{margin:2pt 0 0;color:#5f6775;font-size:8.6pt}
+.badge{font-size:8.4pt;color:#8a4b06;background:#fcebd3;border-radius:10pt;padding:2pt 8pt;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6pt 12pt}
+h2{font-size:10.4pt;margin:6pt 0 2pt;color:#1f3a5f;border-left:3pt solid #d97a14;padding-left:5pt}
+p{margin:2pt 0}ol,ul{margin:2pt 0;padding-left:14pt}li{margin:1pt 0}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:0 10pt;font-size:8.8pt}
+.red{background:#fbe4df;border-radius:5pt;padding:4pt 7pt;color:#7d2418}
+.formula{background:#f4f6fa;border-radius:5pt;padding:4pt 7pt}
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:5pt;margin-top:5pt}
+.shots figure{margin:0}.shots img{width:100%;height:20mm;object-fit:cover;object-position:top left;border:0.6pt solid #d6d1c4;border-radius:3pt}
+.shots figcaption{font-size:7.6pt;color:#5f6775;line-height:1.3;margin-top:1pt}
+footer{margin-top:3pt;font-size:7.6pt;color:#5f6775;border-top:0.6pt solid #e1ddd2;padding-top:3pt}
+footer a{color:#5f6775}
+code{font-family:Consolas,monospace;font-size:8.4pt;background:#f3f1ea;padding:0 2pt;border-radius:2pt}
+</style></head>
+<body><div class="page">
+<header><div><h1>AI 快诊 · 企业 AI 转型快速诊断智能体</h1><p>SAIG 订单 · 数命SPU社区发单 · T06 社区与本地服务验收 · 本说明及样例中的企业、人物、数据均为虚构</p></div><span class="badge">10 问以内 · 20 分钟内出报告 · 不承诺收益数字</span></header>
+<div class="cols">
+<div>
+  <h2>入口与操作</h2>
+  <ol>
+    <li>双击 <code>启动AI快诊.cmd</code>，浏览器自动打开 <code>http://127.0.0.1:8787/</code>。需要 Node.js 18+；生成 PDF 需要本机 Chrome 或 Edge。</li>
+    <li>填企业名称（可不填），点“开始问诊”。也可以点“评委体验”，用三家虚构企业的回答自动作答，约 1 分钟走完。</li>
+    <li>一次只问一个问题，最多 10 问。答过的内容自动跳过；拿不准点“不清楚”，记为待补；随时可以“先出报告”；到 18 分钟自动出报告。</li>
+    <li><b>一键导入企业资料</b>：Word、PDF、Excel、PPT、图片截图、网页链接、文本、压缩包都行，也可以直接拖进页面。资料里已经写到的问题不再问，只追问缺的；附录逐条注明出处。</li>
+    <li>左边对话，右边报告草稿实时成形，顶部有结论速览、评分环、雷达图和价格构成图；问完不跳页，报告就地定稿，可下载 PDF、Word。</li>
+    <li>“顾问代问”适合接电话：显示口语问法和追问提示。<code>启动AI快诊（手机可访问）.cmd</code> 可让同一局域网的手机打开。</li>
+  </ol>
+  <h2>十个问题</h2>
+  <div class="q"><span>1 公司做什么、多大规模</span><span>6 现成资料和数据</span><span>2 客户来源与业务流程</span><span>7 AI 使用现状与规定</span><span>3 最费人、易出错的 2–3 件事</span><span>8 谁牵头，有无技术人员</span><span>4 这些事的量</span><span>9 第一期预算与时间</span><span>5 在用系统，能否导出</span><span>10 顾虑与不能碰的红线</span></div>
+  <h2>报告内容</h2>
+  <p>现状（画像、AI 应用阶段、5 维就绪度及依据、3 个关键发现）→ 3 个可落地的智能体（为什么、怎么运转四步、接哪些系统、要准备什么、人工把关、第一版做和不做、按周上线计划、试点怎么验证、风险）→ 工期与价格区间（分项、合计、按预算分期、价格依据）→ 本周可做的三件事 → 附录（问答原话、红线自检）。</p>
+  <h2>智能体怎么选</h2>
+  <p>按回答里的痛点关键词和行业，在 19 个智能体模板里匹配，三个不重复；信息不足时按行业常见场景补充，报告里会注明。企业说的红线逐条写进每个智能体的“人工把关”。</p>
+</div>
+<div>
+  <h2>价格与工期依据</h2>
+  <div class="formula">
+    <p>实施费 = 人天 × <b>1,095 元/人天</b>：武汉软件开发基准人月费率 23,806 元 ÷ 21.75 天（《2025 年中国软件行业基准数据》CSBMK-202510，P50）。计价方式参照 GB/T 36964-2018：工作量 × 人月费率 + 直接非人力成本。</p>
+    <p>首年运行 = 云服务器 673–4,188 元/年 + 模型调用（问诊中给出的量 × tokens × DeepSeek 官方价）+ 运维（每月 0.5–2 人天 × 881 元）。</p>
+    <p>工期 = 人天 ÷（2 人 × 每周 5 天），向上取整，再加 1–2 周试运行。报告附市场报价对照。</p>
+  </div>
+  <h2>红线防护：不承诺收益数字</h2>
+  <div class="red">模板不写收益数字；提示词禁止；生成后逐句扫描，只要同一句里同时出现收益类词语和数字，或者出现“保证、确保”一类说法，整份报告退回规则版本；顾问最后复核。企业自己说出收益期望（如“能不能保证效率提升 30%”）时，当场提醒“记作期望、不作承诺”，正文不转述，附录标注为企业期望；“三个月回本”这类中文数字同样识别。附录展示自检结果，3 份样例均为 0 处。</div>
+  <h2>大模型的作用与边界</h2>
+  <p>逐题理解回答、把导入的资料整理成 10 问的回答、润色报告措辞。默认 deepseek-v4.1-flash，备用 kimi-k3.1-pro，经 <code>.env</code> 配置的网关调用。图片先用 Windows 自带 OCR 识别。分数、价格、结构由规则引擎决定。模型只能使用问答里出现过的事实，新出现的数字会被拒用。模型失败或未配置时自动改用规则引擎，照样出报告。</p>
+  <h2>交付物</h2>
+  <ul>
+    <li>可运行的诊断智能体：<code>app/</code>（启动器在上一级目录）。</li>
+    <li>3 份样例报告：<code>交付资料/样例报告/</code>，PDF、Word、HTML 和问答记录各一份。三份分别对应巷口早点、青澜物业、恒固五金建材，均为虚构，用时按样例通话时长模拟。</li>
+    <li>5 张关键截图：<code>交付资料/截图/</code>，另附手机版和一键导入共 4 张；导入用的虚构样例资料在 <code>交付资料/导入样例/</code>。</li>
+    <li>自测：<code>npm test</code>（19 项，含红线试探和各种格式导入）；界面冒烟 20 项。</li>
+  </ul>
+  <h2>依赖与限制</h2>
+  <p>报告只保存在本机 <code>app/data/reports</code>。价格是估算区间，不是报价。本版不直接接入企业的业务系统，不做语音输入。界面为 v2（React + assistant-ui + shadcn/ui + ECharts），依赖本地打包、不连外部 CDN，源码在 <code>app/web</code>。</p>
+</div>
+</div>
+<div class="shots">
+  <figure><img src="截图/01_开场_计时与第1问.png" alt=""><figcaption>① 开场：计时、10 问进度</figcaption></figure>
+  <figure><img src="截图/02_问到第7问_右侧报告实时成形.png" alt=""><figcaption>② 问到第 7 问：报告实时成形</figcaption></figure>
+  <figure><img src="截图/03_报告_智能体落地卡.png" alt=""><figcaption>③ 智能体落地卡</figcaption></figure>
+  <figure><img src="截图/04_报告_价格区间与依据.png" alt=""><figcaption>④ 价格区间与依据</figcaption></figure>
+  <figure><img src="截图/05_报告已生成_下载与红线自检.png" alt=""><figcaption>⑤ 下载与红线自检</figcaption></figure>
+</div>
+<footer>来源：CSBMK-202510（csbmk.com）· GB/T 36964-2018 · DeepSeek API 官方价格页（api-docs.deepseek.com）· 阿里云开发者社区 2026 年 4 核 8G 价格整理 · 阶段名称参照 T/ISC 0158-2026《人工智能应用水平评价指南》。</footer>
+</div></body></html>

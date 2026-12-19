@@ -1,0 +1,44 @@
+/* 报告样式：页面内展示、独立 HTML、PDF 共用 */
+.paper{--ink:#1a2333;--sub:#5f6775;--line:#e1ddd2;--navy:#1f3a5f;--navy2:#2c5282;--amber:#d97a14;--tealSoft:#def0e9;--serif:'Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',serif;
+  background:#fff;color:var(--ink);width:min(900px,100%);margin:0 auto;padding:44px 52px;box-shadow:0 2px 4px #1a233310,0 18px 44px #1a233314;border-radius:6px;font:14px/1.65 'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif}
+.paper *{box-sizing:border-box}
+.paper a{color:var(--navy2);text-underline-offset:3px}
+.paper .rhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--navy);padding-bottom:10px;font-size:12px;color:var(--sub)}
+.paper .rhead b{font:900 16px var(--serif);color:var(--navy);letter-spacing:2px}
+.paper h1{font:900 26px/1.35 var(--serif);margin:18px 0 4px}
+.paper .rsub{font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.paper .disc{font-size:12.5px;color:#6b5a3a;background:#fbf4e6;border-left:3px solid var(--amber);padding:8px 12px;margin:10px 0 4px}
+.paper h2{font:800 19px/1.4 var(--serif);color:var(--navy);margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.paper h3{font-size:15px;margin:16px 0 6px}
+.paper p{margin:6px 0}
+.paper .small{font-size:12.5px;color:var(--sub)}
+.paper table{width:100%;border-collapse:collapse;font-size:13.5px}
+.paper th,.paper td{border:1px solid #e3dfd5;padding:7px 9px;text-align:left;vertical-align:top}
+.paper th{background:#f6f4ee;font-weight:700}
+.paper table.kvt th{width:104px;white-space:nowrap}
+.paper .pending{color:#8a8476}
+.paper .qref{color:#a09a8c;font-size:12px;white-space:nowrap}
+.paper ol,.paper ul{margin:6px 0;padding-left:22px}.paper li{margin:3px 0}
+.paper .stars{letter-spacing:2px;color:var(--navy2);white-space:nowrap}
+.paper .num{font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.paper .tag{font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;background:#ecebe5;color:#4a5160;display:inline-block}
+.paper .tag.a{background:#fcebd3;color:#8a4b06}.paper .tag.n{background:#e3e9f2;color:var(--navy)}
+.paper .acard{border:1px solid #d9d4c7;border-radius:10px;padding:14px 16px;margin:14px 0}
+.paper h2,.paper h3,.paper .lab,.paper .ahead{break-after:avoid;page-break-after:avoid}
+.paper .why,.paper table.flow,.paper .basis,.paper .phase{break-inside:avoid;page-break-inside:avoid}
+.paper .ahead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.paper .ahead .no{width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font-weight:800}
+.paper .ahead h3{margin:0;font:800 17px var(--serif)}
+.paper .why{margin:8px 0;padding:8px 12px;background:#f6f4ee;border-radius:8px;font-size:13.5px}
+.paper table.flow td{width:25%;background:#fbfaf6;font-size:13px}
+.paper table.flow td b{display:block;color:var(--amber);font-size:12px}
+.paper .lab{font-weight:700;margin-top:10px;display:block}
+.paper .basis{background:#f4f6fa;border:1px solid #dde3ee;border-radius:10px;padding:12px 14px;font-size:13px;margin-top:12px}
+.paper .phase{background:var(--tealSoft);border-radius:10px;padding:11px 14px;margin-top:12px;font-size:13.5px;color:#123f37}
+.paper .phase.sec{background:#f4f6fa;color:var(--navy)}
+.paper .rfoot{margin-top:26px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
+body.kz-print{margin:0;background:#fff}
+body.kz-print .paper{box-shadow:none;border-radius:0}
+@media (max-width:700px){.paper{padding:22px 16px}.paper table.flow td{display:block;width:auto}.paper h1{font-size:22px}}
+@page{size:A4;margin:14mm 12mm}
+@media print{.paper{box-shadow:none;width:auto;padding:0;margin:0}.paper a{color:inherit;text-decoration:none}.paper tr{break-inside:avoid;page-break-inside:avoid}}

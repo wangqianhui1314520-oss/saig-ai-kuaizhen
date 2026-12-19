@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 快诊 · 企业 AI 转型快速诊断</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header class="top"><div class="shell">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="16" y="2" width="8" height="5" rx="2" fill="#d97a14"/><circle cx="20" cy="23" r="15" fill="#1f3a5f"/><circle cx="20" cy="23" r="11" fill="none" stroke="#fcebd3" stroke-width="2" stroke-dasharray="46 70" transform="rotate(-90 20 23)"/><path d="M20 23V15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 23l5 3" stroke="#d97a14" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <div><h1>AI 快诊</h1><small>企业 AI 转型快速诊断 · 20 分钟内出报告</small></div></div>
+  <div class="hright">
+    <div class="seg" role="group" aria-label="问诊方式"><button data-act="mode" data-v="self" class="on">企业自助</button><button data-act="mode" data-v="phone">顾问代问</button></div>
+    <span class="chip" id="modelChip" title="大模型只负责理解回答和润色措辞；分数、价格和结构由规则引擎决定">连接中…</span>
+    <button class="btn sm" data-act="help">说明</button>
+  </div>
+</div></header>
+
+<main class="shell" id="main">
+  <section class="stage" id="stage">
+    <div class="win">
+      <div class="winbar">
+        <div class="who"><span id="whoName">新的问诊</span><small id="whoSub">还没开始计时</small></div>
+        <div class="prog"><div class="dots" id="dots"></div><span class="qn" id="qn">最多 10 问</span></div>
+        <div class="timer" id="timer"></div>
+        <span class="guardok" id="guardBadge" title="报告里不写任何收益数字">红线自检 · 0 处收益承诺</span>
+      </div>
+      <div class="wbody">
+        <div class="chat">
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="composer" id="composer"></div>
+        </div>
+        <aside class="live" id="live" aria-label="报告草稿"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="reportView" id="reportView" hidden>
+    <div class="rtool">
+      <button class="btn" data-act="back">← 返回对话</button>
+      <a class="btn pri" id="dlPdf" href="#" download>下载 PDF</a>
+      <a class="btn" id="dlDoc" href="#" download>下载 Word</a>
+      <a class="btn" id="openHtml" href="#" target="_blank" rel="noopener">在新窗口打开</a>
+      <button class="btn" data-act="print">打印</button>
+      <button class="btn ghost" data-act="new">开始新的问诊</button>
+      <span class="rmeta" id="rmeta"></span>
+    </div>
+    <article class="paper" id="paper"></article>
+  </section>
+</main>
+
+<div class="overlay" id="ov" hidden><div class="ovbox"><h3>正在生成报告</h3><ul id="ovList"></ul><p class="small muted" id="ovNote"></p></div></div>
+<input type="file" id="impFile" multiple hidden>
+<div class="overlay" id="impBox" hidden><div class="ovbox wide imp">
+  <h3>一键导入企业资料</h3>
+  <p class="small muted">读完资料，已经写到的问题不再问，只追问缺的。资料只在本机读取；配置了大模型时，文字会发给大模型整理。</p>
+  <div id="impForm">
+    <button class="drop" type="button" data-act="impPick"><b>把文件拖到这里，或点这里选择</b><small>Word、WPS、PDF、Excel、CSV、PPT、图片和截图、网页、TXT / Markdown / JSON、邮件、zip 压缩包都可以，可以多选</small></button>
+    <ul class="implist" id="impList"></ul>
+    <textarea id="impText" rows="3" placeholder="也可以直接粘贴：公司介绍、聊天记录、会议纪要……（在这里按 Ctrl+V 还能粘贴截图）"></textarea>
+    <input id="impUrl" placeholder="企业官网或公众号文章链接（可选）" autocomplete="off">
+    <p class="small muted imps" id="impSamples"></p>
+  </div>
+  <div class="impprog" id="impProg" hidden></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="closeImp">取消</button><button class="btn amb" id="impGo" data-act="doImport">导入并开始诊断</button></div>
+</div></div>
+<div class="overlay" id="helpBox" hidden><div class="ovbox wide"><h3>怎么用</h3>
+  <ol class="small">
+    <li>点“开始问诊”，最多问 10 个问题，一次只问一个。答过的内容会自动跳过；拿不准可以点“不清楚”。</li>
+    <li>有现成资料就点“一键导入企业资料”（或直接把文件拖进页面）：Word、PDF、Excel、PPT、图片截图、网页链接、文本、压缩包都行。资料里已经写到的问题不再问，只追问缺的；报告附录逐条注明出处。</li>
+    <li>右边是报告草稿，随回答实时成形：画像、就绪度、3 个智能体和价格。</li>
+    <li>问完自动生成报告，可以下载 PDF 和 Word。顶栏计时从第一问开始；到 18 分钟会自动出报告，没问到的写“待补”。</li>
+    <li>“顾问代问”适合接电话：问题换成口语问法，并给出追问提示。</li>
+    <li>“评委体验”用三家虚构企业的回答自动作答，约 1 分钟走完全程。</li>
+  </ol>
+  <p class="small"><b>价格依据：</b>实施费 = 人天 × 1,095 元（武汉软件开发基准人月费率 23,806 元 ÷ 21.75 天，《2025 年中国软件行业基准数据》）；另加服务器、模型调用（按 DeepSeek 官方价）和运维。报告里写明每一项来源。</p>
+  <p class="small"><b>红线：</b>报告不写任何收益数字，生成后逐句自检，命中即改用规则版本。</p>
+  <p class="small"><b>大模型：</b>只用来理解回答、润色措辞；失败或未配置时由规则引擎完成，照样出报告。</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="closeHelp">知道了</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,8 @@
+node_modules/
+.env
+app/data/
+app/runtime/
+交付资料/AI快诊_源码与启动器.zip
+*.log
+.DS_Store
+Thumbs.db

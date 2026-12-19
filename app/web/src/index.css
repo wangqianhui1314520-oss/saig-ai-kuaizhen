@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* ===== 设计令牌：现代 SaaS 浅色主题，保留品牌藏青 + 琥珀 ===== */
+:root {
+  --background: #f6f6f3;
+  --foreground: #1a1d23;
+  --card: #ffffff;
+  --card-foreground: #1a1d23;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d23;
+  --primary: #1f3a5f;
+  --primary-foreground: #f7f8fa;
+  --secondary: #f1f0ec;
+  --secondary-foreground: #2c3340;
+  --muted: #f1f0ec;
+  --muted-foreground: #67707e;
+  --accent: #fdf0dc;
+  --accent-foreground: #8a4b06;
+  --destructive: #bf3b2b;
+  --destructive-foreground: #fff;
+  --border: #e6e4dd;
+  --input: #e2e0d8;
+  --ring: #f0b35b;
+  --radius: 0.75rem;
+  --navy: #1f3a5f;
+  --navy2: #2c5282;
+  --amber: #d97a14;
+  --amber-soft: #fdf0dc;
+  --teal: #1d7a69;
+  --teal-soft: #e0f1ec;
+  --blue: #3b6ea5;
+  --blue-soft: #e7eef7;
+  --red: #bf3b2b;
+  --red-soft: #fbe4df;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy2: var(--navy2);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+* { border-color: var(--border); }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* 细滚动条 */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #cfccc2 transparent; }
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #d5d2c8; border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb:hover { background: #bdb9ac; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+/* ===== 对话消息（兼容旧选择器 .msg/.me/.sys/.bub） ===== */
+.msg { display: flex; gap: 10px; margin-bottom: 14px; align-items: flex-start; }
+.msg .av {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: var(--navy); color: #fff;
+}
+.msg .bub {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 4px 14px 14px 14px; padding: 10px 13px;
+  max-width: 88%; font-size: 14.5px; white-space: pre-wrap; word-break: break-word;
+  box-shadow: 0 1px 2px rgba(26, 29, 35, 0.04);
+}
+.msg.me { flex-direction: row-reverse; }
+.msg.me .av { background: #e8e6df; color: #4b4a44; }
+.msg.me .bub { background: var(--navy); border-color: var(--navy); color: #fff; border-radius: 14px 4px 14px 14px; }
+.msg.me.imp .bub { background: var(--blue-soft); border-color: #c9d8ea; color: var(--foreground); }
+.msg.me.imp .av { background: var(--blue-soft); color: var(--navy); border: 1px solid #c9d8ea; }
+.msg.sys { justify-content: center; }
+.msg.sys .av { display: none; }
+.msg.sys .bub {
+  background: transparent; border: 1px dashed var(--border); color: var(--muted-foreground);
+  font-size: 12.5px; border-radius: 10px; max-width: 94%; box-shadow: none; padding: 6px 11px;
+}
+.qtag { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; color: var(--amber); margin-bottom: 3px; }
+.msg.me.imp .qtag { color: var(--navy2); }
+.hint {
+  display: block; margin-top: 8px; font-size: 12.5px; color: #7c4305;
+  background: var(--amber-soft); border-radius: 8px; padding: 6px 9px; white-space: normal;
+}
+.noted { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: -6px 0 14px 42px; }
+.msg.me + .noted { justify-content: flex-end; margin: -6px 42px 14px 0; }
+.noted em { font-style: normal; font-size: 11px; color: var(--muted-foreground); margin-right: 2px; }
+.noted span {
+  font-size: 12px; background: var(--teal-soft); color: #145e51;
+  padding: 2px 9px; border-radius: 20px; border: 1px solid #cbe5db;
+}
+.noted span.ai { background: var(--blue-soft); color: var(--navy); border-color: #c9d8ea; }
+
+/* 打字指示 */
+.typing { display: inline-flex; gap: 4px; align-items: center; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #a49f92; animation: kz-bl 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes kz-bl { 50% { opacity: .25; } }
+
+/* ===== 10 段进度条 ===== */
+.segbar { display: flex; gap: 3px; flex: 1; min-width: 120px; }
+.segbar i { height: 8px; flex: 1; border-radius: 4px; background: #e7e4dc; transition: background .3s; }
+.segbar i.d { background: var(--teal); }
+.segbar i.i { background: var(--blue); }
+.segbar i.s { background: #cfcaba; }
+.segbar i.u { background: repeating-linear-gradient(45deg, #d8d3c6, #d8d3c6 3px, #ece8df 3px, #ece8df 6px); }
+.segbar i.c { background: var(--amber); animation: kz-pulse 1.6s ease-in-out infinite; }
+@keyframes kz-pulse { 50% { opacity: .55; } }
+
+/* ===== 报告画布 ===== */
+.canvas-paper-wrap .paper {
+  width: 100%; margin: 0; padding: 26px 30px 34px;
+  box-shadow: none; border-radius: 0; font-size: 13.5px;
+}
+.canvas-paper-wrap .paper h1 { font-size: 23px; }
+.canvas-paper-wrap .paper h2 { font-size: 17.5px; margin-top: 24px; }
+.sec-hl { animation: kz-sechl 2.4s ease-out; border-radius: 8px; }
+@keyframes kz-sechl {
+  0% { background: var(--amber-soft); box-shadow: 0 0 0 6px var(--amber-soft); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+.skel {
+  height: 10px; border-radius: 5px; margin: 8px 0;
+  background: linear-gradient(90deg, #efede6, #f7f5f0, #efede6);
+  background-size: 200% 100%; animation: kz-sk 1.4s infinite;
+}
+@keyframes kz-sk { to { background-position: -200% 0; } }
+
+/* ===== Toast（保留 #toast / .on 兼容） ===== */
+#toast {
+  position: fixed; left: 50%; bottom: 26px; z-index: 90;
+  transform: translateX(-50%) translateY(16px);
+  background: #1a1d23; color: #fff; padding: 10px 18px; border-radius: 12px;
+  font-size: 14px; opacity: 0; transition: .25s; pointer-events: none;
+  max-width: 90vw; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+}
+#toast.on { opacity: 1; transform: translateX(-50%); }
+
+/* ===== 全局拖拽高亮 ===== */
+.drag-overlay {
+  position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  background: rgba(217, 122, 20, 0.07);
+  outline: 3px dashed var(--amber); outline-offset: -12px;
+  display: grid; place-items: center;
+}
+
+/* assistant-ui 线程 */
+.aui-thread-viewport { scroll-behavior: smooth; }
+.aui-md p { margin: 4px 0; }
+
+/* 数字键提示 */
+.keycap {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px;
+  border-radius: 5px; background: rgba(31, 58, 95, 0.08); color: var(--navy);
+  font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+}
+
+/* ===== 打印：只打印报告纸面 ===== */
+@media print {
+  body { background: #fff; }
+  body * { visibility: hidden !important; }
+  #printArea, #printArea * { visibility: visible !important; }
+  #printArea { position: absolute !important; left: 0; top: 0; width: 100%; }
+  #printArea .paper { box-shadow: none; width: auto; padding: 0; margin: 0; }
+  .canvas-scroll, .aui-thread-viewport, main, #root { overflow: visible !important; height: auto !important; }
+  #toast, .drag-overlay { display: none !important; }
+}
