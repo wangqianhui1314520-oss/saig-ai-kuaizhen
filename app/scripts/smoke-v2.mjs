@@ -2,7 +2,7 @@
 // 用法：先启动服务（建议 LLM_OFF=1），再 node scripts/smoke-v2.mjs
 import { launch, sleep } from './cdp.mjs';
 
-const BASE = 'http://127.0.0.1:8787';
+const BASE = process.env.SMOKE_BASE || 'http://127.0.0.1:8787';
 const { cmd, ev, go, errors, close } = await launch();
 async function wait(expr, timeout = 150000, step = 500) {
   const t0 = Date.now();
@@ -27,12 +27,13 @@ try {
   await wait("!!document.getElementById('reportView')");
   check('评委体验出报告', true);
   const msgN = await ev("document.querySelectorAll('#msgs .msg').length");
-  check('消息流渲染（assistant-ui）', msgN >= 10, msgN + ' 条');
+  check('消息流渲染', msgN >= 10, msgN + ' 条');
   check('智能体卡片 x3', (await ev("document.querySelectorAll('#paper .acard').length")) === 3);
   check('rmeta 元信息', /问诊用时/.test(await ev("document.getElementById('rmeta').textContent")));
   check('PDF 下载链接', /\/files\//.test(await ev("document.getElementById('dlPdf').getAttribute('href') || ''")));
   check('红线徽标 0 处', /0 处/.test(await ev("document.getElementById('guardBadge').textContent")));
-  check('ECharts 图表已渲染', (await ev("document.querySelectorAll('#canvasScroll canvas').length")) >= 1);
+  await wait("document.querySelectorAll('#canvasScroll canvas').length >= 1", 30000);   // ECharts 现在是懒加载 chunk
+  check('ECharts 图表已渲染', true);
   check('结论速览卡', /结论速览/.test(await ev("document.getElementById('canvasScroll').textContent")));
   check('评分环', (await ev("document.querySelectorAll('#canvasScroll svg circle').length")) >= 5);
 

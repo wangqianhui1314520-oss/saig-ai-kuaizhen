@@ -10,7 +10,7 @@ import { launch, sleep } from './cdp.mjs';
 const require = createRequire(import.meta.url);
 const SAMPLES = require('../samples.js');
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const OUT = path.join(ROOT, '..', '交付资料', '截图');
+const OUT = process.env.SHOTS_OUT ? path.resolve(process.env.SHOTS_OUT) : path.join(ROOT, '..', '交付资料', '截图');
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8796, URL = 'http://127.0.0.1:' + PORT + '/';
 const sp = SAMPLES[+(process.argv[2] || 0)];

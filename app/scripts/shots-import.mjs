@@ -10,7 +10,7 @@ import { launch, sleep } from './cdp.mjs';
 const require = createRequire(import.meta.url);
 const SAMPLES = require('../samples.js');
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const OUT = path.join(ROOT, '..', '交付资料', '截图');
+const OUT = process.env.SHOTS_OUT ? path.resolve(process.env.SHOTS_OUT) : path.join(ROOT, '..', '交付资料', '截图');
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8806, URL = 'http://127.0.0.1:' + PORT + '/';
 const sp = SAMPLES.find(s => s.key === 'ql');
@@ -23,7 +23,7 @@ try {
     await b.go(URL);
     await sleep(800);
     await b.ev(`document.querySelector('[data-act="impSample"][data-v="0"]').click()`);
-    for (let i = 0; i < 40; i++) { if (await b.ev(`!!document.querySelector('#impProg li.go')`)) break; await sleep(150); }
+    for (let i = 0; i < 40; i++) { if (await b.ev(`!!document.querySelector('#impProg li[data-state="go"]')`)) break; await sleep(150); }
     await sleep(1800);
     await b.shot(path.join(OUT, '07_一键导入_读取资料并按10问整理.png'));
     for (let i = 0; i < 120; i++) { if (await b.ev(`!document.getElementById('impBox')`)) break; await sleep(500); }
